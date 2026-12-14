@@ -64,7 +64,7 @@ constexpr UINT refreshTimer = 1;
 constexpr UINT canvasClickTimer = 2;
 constexpr UINT filenameTimer = 3;
 #ifndef VIEWERY_VERSION
-#define VIEWERY_VERSION "0.2.0-beta.9"
+#define VIEWERY_VERSION "0.2.0-beta.10"
 #endif
 
 constexpr COLORREF background = RGB(14, 16, 21);
@@ -2580,6 +2580,12 @@ void App::publishTray(bool add)
 void App::openMenu(POINT point, bool tray)
 {
     HMENU menu = CreatePopupMenu();
+    if (!tray && !path_.empty()) {
+        const auto copy = static_cast<UINT>(Control::capture);
+        menuItem(menu, copy, kind_ == MediaKind::image ? L"Копировать изображение в буфер обмена" : L"Копировать текущий кадр в буфер обмена");
+        if (!player_ || !playback_.ready || !capturePath_.empty()) EnableMenuItem(menu, copy, MF_BYCOMMAND | MF_GRAYED);
+        AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    }
     if (!tray && mode_ == Mode::quick) {
         menuItem(menu, static_cast<UINT>(Control::promote), L"Открыть в полном окне");
         menuItem(menu, static_cast<UINT>(Control::fullScreen),
