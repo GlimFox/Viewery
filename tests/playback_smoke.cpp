@@ -138,6 +138,13 @@ int wmain(int argc, wchar_t* argv[]) {
     if (!expect(approximately(player.poll().zoom, 2), L"Still image zoom")) return 1;
     player.resetView();
     if (!expect(approximately(player.poll().zoom, 1), L"Reset photo zoom")) return 1;
+    if (!expect(player.requestFrame(FrameCapturePurpose::clipboard), L"Photo can be captured for clipboard")) return 1;
+    std::optional<FrameCaptureResult> photo;
+    if (!waitFor(player, L"Photo capture completed", [&](const PlaybackState&) {
+        photo=player.takeFrame();return photo.has_value();
+    }) || !expect(photo->frame && photo->purpose==FrameCapturePurpose::clipboard &&
+                   photo->frame->width==160 && photo->frame->height==96 && photo->frame->bgra.size()==160*96*4,
+                   L"Photo clipboard capture contains original-size image pixels")) return 1;
 
     if (!checkTimeline(player, argv[2]) || !checkTimeline(player, argv[3]) ||
         !checkCapture(player, argv[3]) || !checkReplay(player, argv[3])) return 1;

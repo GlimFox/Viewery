@@ -739,6 +739,17 @@ int wmain(int argc, wchar_t** argv)
             require(app.path_ == paths[2], "file menu leaves viewed media unchanged");
             require(!popupCaptions.empty() && popupCaptions.front() == paths[4].filename().wstring(),
                 "file menu targets clicked thumbnail rather than viewed file");
+            POINT canvas{(app.mediaRect_.left+app.mediaRect_.right)/2,(app.mediaRect_.top+app.mediaRect_.bottom)/2};
+            ClientToScreen(app.window_,&canvas);
+            for(const auto mode:{Mode::full,Mode::quick}) {
+                app.mode_=mode;
+                SendMessageW(app.window_,WM_CONTEXTMENU,reinterpret_cast<WPARAM>(app.window_),MAKELPARAM(canvas.x,canvas.y));
+                require(contains(L"Копировать изображение в буфер обмена"),"photo canvas offers image clipboard action in full and quick modes");
+            }
+            app.kind_=MediaKind::gif;
+            app.openMenu(canvas,false);
+            require(contains(L"Копировать текущий кадр в буфер обмена"),"animated media clearly offers a still frame");
+            app.kind_=MediaKind::image;app.mode_=Mode::full;
             require(app.catalogItemAt({app.catalogRect_.left + app.dp(20), app.catalogRect_.top + app.dp(57)}) == -1,
                 "search and header never hit-test scrolled file content");
             app.fileCommand(filePreview, paths[4]);
